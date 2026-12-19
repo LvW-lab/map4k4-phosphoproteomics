@@ -1,0 +1,67 @@
+# Configuration for the MAP4K4 phosphoproteomics pipeline.
+# Copy this file, edit the paths, and pass it with --config.
+# The raw data files are not part of this repository (see data/README.md).
+
+data_dir: data
+results_dir: results
+reference_dir: data/reference # downloaded reference files (Kinase Library, UniProt)
+
+# ---------------------------------------------------------------- experiment 1
+# MAP4K4 inhibitor time course: 5 min and 1 h of PF-06260933 vs DMSO.
+# Tab-separated files with a "Gene" column, a "psite" column (phospho only)
+# and one log2-intensity column per sample, named <group>_<replicate>.
+inhibitor:
+  phospho: 20250909_U251_time-ko-phospho.txt
+  proteome: 20250909_U251_time-ko_proteome.txt
+  control: DMSO
+  contrasts: [5min, 1h]
+  min_valid: 3 # keep a feature with >= this many valid values in >= 1 group
+  impute: # per-sample down-shifted normal (Perseus defaults, in SD units)
+    shift: 1.8
+    width: 0.3
+    seed: 42
+  protein_min_obs_frac: 0.75 # only correct with proteins measured in >= this fraction of samples
+
+# ---------------------------------------------------------------- experiment 2
+# MAP4K4 KO clone vs parental WT. Excel exports that the provider already
+# imputed: header on the second row, "Gene_site" / "Gene_name" identifiers and
+# one "Log2 Abundance <prefix> <sample>" column per sample.
+ko:
+  phospho: 20260410_u251-wtvsko-phospho/Project_1194_Phospho_51KO-51WT.xlsx
+  proteome: 20260410_u251-wtvsko-phospho/Project_1194_Proteome_51KO-51WT.xlsx
+  abundance_prefix: "Log2 Abundance 51 "
+  control: WT
+  treatment: KO
+  imputed_below: 11.5 # log2 values below this are the provider's imputation
+  median_normalise: true
+
+# --------------------------------------------------------------- hit thresholds
+# A site counts as regulated at nominal P < p and |log2FC| >= lfc, on
+# protein-corrected values. This is the "relaxed" tier of the original analysis.
+thresholds:
+  p: 0.05
+  lfc: 0.58
+  onoff_min_imputed: 3 # >= this many imputed values in one group -> present/absent
+
+# ------------------------------------------------------------------ enrichment
+enrichment:
+  libraries: # libraries that are tested and plotted
+    REACTOME: Reactome_Pathways_2024
+  # The background is the union of the genes in these libraries, which approximates
+  # Enrichr's default genome-wide background. Keep all four to reproduce the paper.
+  background_libraries:
+    - MSigDB_Hallmark_2020
+    - Reactome_Pathways_2024
+    - BioCarta_2016
+    - GO_Biological_Process_2025
+  min_genes: 5 # skip a gene list smaller than this
+  min_term_size: 5
+  max_term_size: 1000
+  top_n: 5 # terms per comparison in the figures
+  fdr_cap: 6 # display cap for -log10 FDR
+
+# -------------------------------------------------------------- kinase library
+kinase_library:
+  version: "1.8.0" # PyPI version the matrices are taken from
+  top_n_kinases: 15 # a site is assigned to its N best-matching kinases
+  fdr: 0.1 # significance cut-off for motif enrichment

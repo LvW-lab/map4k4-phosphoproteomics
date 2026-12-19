@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "map4k4-phospho"
+version = "1.0.0"
+description = "Phosphoproteomics pipeline for MAP4K4 inhibition and knockout in U251 glioblastoma cells"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.21",
+    "pandas>=1.4",
+    "scipy>=1.7",
+    "statsmodels>=0.13",
+    "matplotlib>=3.5",
+    "seaborn>=0.12",
+    "openpyxl>=3.0",
+    "pyyaml>=6.0",
+    "requests>=2.27",
+    "gseapy>=1.0",
+    "adjustText>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
